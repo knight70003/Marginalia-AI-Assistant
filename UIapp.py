@@ -41,7 +41,9 @@ if os.getenv("EMBEDDINGS_BACKEND", DEFAULT_BACKEND).lower() == "fastembed":
     )
 else:
     from langchain_huggingface import HuggingFaceEmbeddings
-    embedding_model = HuggingFaceEmbeddings()
+    # all-MiniLM-L6-v2 is much smaller and faster on CPU than the library default,
+    # so uploads index several times quicker with similar quality for document Q&A.
+    embedding_model = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
 def _open_existing_index():
     """Reuse Chroma_db when it is usable; otherwise discard it so it gets rebuilt.
@@ -231,6 +233,7 @@ def upload_document(file: UploadFile = File(...)):
     if name in list_documents():
         raise HTTPException(status_code=409, detail=f"'{name}' is already indexed. Remove it first to upload a new version.")
 
+    t_start = time.time()
     os.makedirs(UPLOAD_DIR, exist_ok=True)
     path = os.path.join(UPLOAD_DIR, name)
     limit = MAX_UPLOAD_MB * 1024 * 1024
@@ -249,6 +252,7 @@ def upload_document(file: UploadFile = File(...)):
             raise HTTPException(status_code=400, detail="The file is empty.")
 
         pages = LOADERS[ext](path).load()
+        t_loaded = time.time()
         for p in pages:
             p.page_content = " ".join(p.page_content.split())
             p.metadata["source"] = name
@@ -273,7 +277,10 @@ def upload_document(file: UploadFile = File(...)):
             pass
         raise HTTPException(status_code=422, detail=f"Could not process '{name}': {str(e)[:300]}")
 
-    return {"name": name, "chunks": len(chunks), "status": "ready"}
+    logger.info("Indexed '%s': %d chunks | read %.1fs, embed+store %.1fs",
+                name, len(chunks), t_loaded - t_start, time.time() - t_loaded)
+    return {"name": name, "chunks": len(chunks), "status": "ready",
+            "seconds": round(time.time() - t_start, 1)}
 
 
 @app.delete("/api/documents/{name}")
@@ -717,7 +724,7 @@ function upload(files){
     x.upload.onprogress=e=>{if(e.lengthComputable){d.pct=Math.round(e.loaded/e.total*100);renderDocs()}};
     x.upload.onload=()=>{d.status='processing';renderDocs()};
     x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}
-      if(x.status>=200&&x.status<300){d.status='ready';d.detail=j.chunks+' passages indexed';renderDocs();toast(f.name+' is ready')}
+      if(x.status>=200&&x.status<300){d.status='ready';d.detail=j.chunks+' passages indexed'+(j.seconds?' in '+j.seconds+'s':'');renderDocs();toast(f.name+' is ready')}
       else fail(typeof j.detail==='string'?j.detail:'Upload failed (server error '+x.status+'). Check the server logs.')};
     x.onerror=()=>fail('Connection lost. The server may have restarted (out of memory) or is unreachable.');
     x.send(fd);

@@ -1,0 +1,5 @@
+question,hit@k,precision@k,keyword_recall,mrr,ndcg@k,faithfulness,answer_relevancy,correctness,retrieval_s,generation_s
+"What is sampling bias, and how can nonrepresentative training data affect a Machine Learning model?",1,0.2,1.0,0.5,0.6309297535714575,0.95,0.9,0.95,0.071,1.281
+What is out-of-bag evaluation in bagging?,1,0.4,1.0,1.0,1.0,1.0,0.96,0.99,0.019,1.848
+What are the Random Patches and Random Subspaces methods?,1,0.2,1.0,1.0,1.0,1.0,0.96,1.0,0.011,1.035
+What is bias in machine learning?,1,0.2,1.0,0.3333333333333333,0.5,1.0,0.4,0.95,0.014,6.053

@@ -1,32 +1,371 @@
 [
   {
-    "question": "What is Machine Learning?",
-    "expected_page": 1,
-    "retrieved_pages": [1, 2, 5]
+    "question": "What is machine learning, and why is it used?",
+    "expected_pages": [
+      15
+    ],
+    "source": "Machine_Learning.pdf"
   },
   {
-    "question": "What is Supervised Learning?",
-    "expected_page": 4,
-    "retrieved_pages": [4, 6, 3]
+    "question": "What is supervised machine learning, and what are input/output pairs?",
+    "expected_pages": [
+      17
+    ],
+    "source": "Machine_Learning.pdf"
   },
   {
-    "question": "What are types of Machine Learning Systems?",
-    "expected_page": 3,
-    "retrieved_pages": [3, 1, 7]
+    "question": "What are Naive Bayes classifiers and why are they fast to train?",
+    "expected_pages": [
+      82,
+      83
+    ],
+    "source": "Machine_Learning.pdf"
   },
   {
-    "question": "What is Overfitting?",
-    "expected_page": 15,
-    "retrieved_pages": [14, 15, 18]
+    "question": "How is a decision tree built, and what are pre-pruning and post-pruning?",
+    "expected_pages": [
+      88,
+      89
+    ],
+    "source": "Machine_Learning.pdf"
   },
   {
-    "question": "What is Semi-supervised learning?",
-    "expected_page": 8,
-    "retrieved_pages": [8, 9, 6]
+    "question": "How are feature importances computed for a decision tree?",
+    "expected_pages": [
+      91,
+      92
+    ],
+    "source": "Machine_Learning.pdf"
   },
   {
-    "question": "What is Reinforcement learning?",
-    "expected_page": 9,
-    "retrieved_pages": [9, 8, 10]
+    "question": "How do random forests reduce overfitting compared with a single decision tree?",
+    "expected_pages": [
+      98,
+      99
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What are gradient boosted regression trees and what is the learning rate?",
+    "expected_pages": [
+      102,
+      103
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What is the kernel trick in kernelized support vector machines and what is the RBF kernel?",
+    "expected_pages": [
+      111
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "How do the C and gamma parameters affect an SVM with an RBF kernel?",
+    "expected_pages": [
+      113,
+      114
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What are multilayer perceptrons and how do hidden layers and nonlinearities work in neural networks?",
+    "expected_pages": [
+      119,
+      120
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What does the decision_function of a classifier return?",
+    "expected_pages": [
+      134
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What does predict_proba return and how is it used to measure uncertainty?",
+    "expected_pages": [
+      136
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What preprocessing and scaling methods exist, such as StandardScaler and MinMaxScaler?",
+    "expected_pages": [
+      147
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "Why must training and test data be scaled in the same way?",
+    "expected_pages": [
+      150
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What is principal component analysis (PCA) and how does it rotate the data?",
+    "expected_pages": [
+      154,
+      155
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What is non-negative matrix factorization (NMF)?",
+    "expected_pages": [
+      170
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What is t-SNE and how is manifold learning used for visualization?",
+    "expected_pages": [
+      177
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "How does the k-means clustering algorithm work?",
+    "expected_pages": [
+      182,
+      183
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "How does agglomerative clustering work?",
+    "expected_pages": [
+      196,
+      197
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "How does DBSCAN find clusters and what are min_samples and eps?",
+    "expected_pages": [
+      201,
+      202
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "How can clustering algorithms be evaluated without ground truth, for example with the silhouette score?",
+    "expected_pages": [
+      207,
+      208
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What is one-hot encoding of categorical variables?",
+    "expected_pages": [
+      227,
+      228
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What is binning (discretization) and how does it help linear models?",
+    "expected_pages": [
+      234,
+      235
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "How do interaction and polynomial features improve linear models?",
+    "expected_pages": [
+      238,
+      239
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "How do univariate nonlinear transformations such as log help with data distributions?",
+    "expected_pages": [
+      246
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "How does univariate statistics based automatic feature selection work?",
+    "expected_pages": [
+      250
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What is iterative feature selection (recursive feature elimination)?",
+    "expected_pages": [
+      254,
+      255
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What is cross-validation and how does it work in scikit-learn?",
+    "expected_pages": [
+      266
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What is stratified k-fold cross-validation and when is it used?",
+    "expected_pages": [
+      268
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What is simple grid search and why is there a danger of overfitting the validation set?",
+    "expected_pages": [
+      275
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "How does grid search with cross-validation work using GridSearchCV?",
+    "expected_pages": [
+      277
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What is a confusion matrix and how does it relate to accuracy, precision and recall?",
+    "expected_pages": [
+      293,
+      294
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What is the F-score and how is it computed from precision and recall?",
+    "expected_pages": [
+      296
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What are precision-recall curves and how do they compare to ROC curves?",
+    "expected_pages": [
+      303
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What is the ROC curve and the area under the curve (AUC) for binary classification?",
+    "expected_pages": [
+      306
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "How are evaluation metrics for multiclass classification computed (macro and micro average)?",
+    "expected_pages": [
+      310
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "Why do we use pipelines and how does the Pipeline class chain preprocessing and a model?",
+    "expected_pages": [
+      322
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What does make_pipeline do and how can pipeline step attributes be accessed?",
+    "expected_pages": [
+      327
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "How can grid search be used to select which model to use inside a pipeline?",
+    "expected_pages": [
+      333
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What is the bag-of-words representation of text data?",
+    "expected_pages": [
+      341,
+      342
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What are stopwords and how are they used in text processing?",
+    "expected_pages": [
+      348
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "How does tf-idf rescale the features of text data?",
+    "expected_pages": [
+      350
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What are n-grams and how do they improve the bag-of-words model?",
+    "expected_pages": [
+      353
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What are stemming and lemmatization in text processing?",
+    "expected_pages": [
+      358
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "What is Latent Dirichlet Allocation for topic modeling?",
+    "expected_pages": [
+      362,
+      363
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "How should a machine learning problem be approached from start to finish?",
+    "expected_pages": [
+      371
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "Why are humans in the loop important in machine learning systems?",
+    "expected_pages": [
+      372
+    ],
+    "source": "Machine_Learning.pdf"
+  },
+  {
+    "question": "How do practitioners conventionally spend the compute budget M in a sparse Gaussian process, and what alternative does the paper propose?",
+    "expected_pages": [
+      1
+    ],
+    "source": "machine_learning_research.pdf"
+  },
+  {
+    "question": "Why is vanilla Gaussian process inference computationally expensive?",
+    "expected_pages": [
+      1
+    ],
+    "source": "machine_learning_research.pdf"
+  },
+  {
+    "question": "Why is rectangular truncation of the HSGP basis not unique for a fixed budget M?",
+    "expected_pages": [
+      2
+    ],
+    "source": "machine_learning_research.pdf"
   }
 ]
