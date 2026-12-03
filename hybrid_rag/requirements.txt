@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+python-multipart
+python-dotenv
+pydantic
+groq
+fastembed
+chromadb
+rank-bm25
+pypdf
+docx2txt
+langchain-core
+langchain-classic
+langchain-community
+langchain-text-splitters
+langchain-chroma
+langchain-groq
