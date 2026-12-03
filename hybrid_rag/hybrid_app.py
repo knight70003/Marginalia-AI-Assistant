@@ -14,13 +14,23 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
-from rag_engine import HybridPDFRAG, format_docs_with_citations
+load_dotenv()
+# LITE=1 -> ONNX engine for small hosts (Render free tier). Default: full torch engine.
+LITE = os.getenv("LITE", "0") == "1"
+if LITE:
+    from rag_lite import LitePDFRAG as Engine  # noqa: E402
+    from app2 import format_docs_with_citations  # noqa: E402
+else:
+    from app2 import HybridPDFRAG as Engine, format_docs_with_citations  # noqa: E402
 
 load_dotenv()
 logger = logging.getLogger("uvicorn.error")
 
-PERSIST_DIR = "./Chroma_db"
-UPLOAD_DIR = Path("uploads")
+BASE_DIR = Path(__file__).resolve().parent
+# On Render set DATA_DIR=/var/data (persistent disk). Locally it defaults to this folder.
+DATA_DIR = Path(os.getenv("DATA_DIR", str(BASE_DIR)))
+PERSIST_DIR = str(DATA_DIR / "Chroma_db")
+UPLOAD_DIR = DATA_DIR / "uploads"
 MAX_UPLOAD_MB = 25
 LOADERS = {
     ".docx": lambda p: Docx2txtLoader(p),
@@ -29,11 +39,11 @@ LOADERS = {
 SUPPORTED = {".pdf", *LOADERS}
 
 # ---------- Hybrid RAG engine (BM25 + dense + RRF + cross-encoder rerank) ----------
-rag = HybridPDFRAG(persist_dir=PERSIST_DIR)
+rag = Engine(persist_dir=PERSIST_DIR)
 lock = threading.RLock()  # guards index mutation + retrieval
 groq_client = Groq()
 
-UPLOAD_DIR.mkdir(exist_ok=True)
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 if not rag.all_chunks and any(UPLOAD_DIR.glob("*.pdf")):
     logger.info("Indexing PDFs found in %s ...", UPLOAD_DIR)
     rag.ingest_pdf_folder(UPLOAD_DIR)
@@ -111,6 +121,32 @@ def ask_balanced(question, source, top_n, candidate_k, use_reranker):
 
 app = FastAPI(title="Marginalia | Hybrid PDF RAG")
 
+# Optional password: set APP_PASSWORD in the environment to protect the whole app
+# (browser shows a login box; username can be anything).
+APP_PASSWORD = os.getenv("APP_PASSWORD")
+if APP_PASSWORD:
+    import base64
+    import secrets
+
+    from fastapi import Request
+    from fastapi.responses import Response
+
+    @app.middleware("http")
+    async def basic_auth(request: Request, call_next):
+        if request.url.path == "/api/health":  # Render health check
+            return await call_next(request)
+        ok = False
+        header = request.headers.get("authorization", "")
+        if header.lower().startswith("basic "):
+            try:
+                _, _, pwd = base64.b64decode(header[6:]).decode().partition(":")
+                ok = secrets.compare_digest(pwd, APP_PASSWORD)
+            except Exception:
+                ok = False
+        if not ok:
+            return Response(status_code=401, headers={"WWW-Authenticate": 'Basic realm="Marginalia"'})
+        return await call_next(request)
+
 
 class QueryRequest(BaseModel):
     query: str
@@ -161,6 +197,12 @@ def process_query(payload: QueryRequest):
 @app.get("/api/documents")
 def get_documents():
     return {"documents": list_documents()}
+
+
+@app.get("/api/config")
+def config():
+    # In lite mode the reranker is loaded on demand (uses extra RAM), so it starts unticked.
+    return {"lite": LITE, "rerank_default": not LITE}
 
 
 @app.get("/api/health")
@@ -247,8 +289,7 @@ def transcribe(file: UploadFile = File(...)):
 # ---------- Web UI ----------
 @app.get("/", response_class=HTMLResponse)
 def serve_ui():
-    index = Path("static/index.html")
+    index = BASE_DIR / "static" / "index.html"
     if not index.exists():
-        return HTMLResponse("static/index.html missing. Run: python build_ui.py app.py", status_code=500)
+        return HTMLResponse("static/index.html is missing next to hybrid_app.py", status_code=500)
     return index.read_text(encoding="utf-8")
-

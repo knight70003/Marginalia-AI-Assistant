@@ -519,6 +519,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rec&&rec.state==='r
 cur=(chats.find(c=>c.messages.length)||{}).id||null;
 if(!cur)newChat();else renderAll();
 renderDocs();loadDocs();
+fetch('/api/config').then(r=>r.json()).then(c=>{$('#rr').checked=!!c.rerank_default}).catch(()=>{});
 </script>
 </body>
 </html>
