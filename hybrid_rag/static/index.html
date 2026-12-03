@@ -149,6 +149,16 @@ textarea{flex:1;border:0;outline:0;background:none;color:var(--ink);font:inherit
 .rr{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mute);white-space:nowrap;cursor:pointer}
 .rr input{accent-color:var(--a1)}
 @media(max-width:900px){#flt{max-width:36vw}.rr span{display:none}}
+
+.top h2{min-width:0}
+.ctl{display:flex;gap:14px;align-items:center;flex:none;min-width:0}
+.sel{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mute);min-width:0}
+#flt{max-width:200px;text-overflow:ellipsis;cursor:pointer}
+.cite{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;margin:0 1px;border-radius:6px;background:var(--markbg);color:var(--mark);font:500 11px 'Geist Mono',monospace;vertical-align:super;line-height:1;cursor:pointer}
+.cite:hover{background:var(--mark);color:var(--bg)}
+.sc.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--mark)}100%{box-shadow:0 0 0 0 transparent}}
+@media(max-width:900px){.sel span{display:none}.ctl{gap:8px}#flt{max-width:34vw}}
 </style>
 </head>
 <body>
@@ -168,7 +178,7 @@ textarea{flex:1;border:0;outline:0;background:none;color:var(--ink);font:inherit
 <main class="glass">
   <header class="top">
     <button class="btn" id="menu" aria-label="Open menu">Menu</button>
-    <h2 id="title">New conversation</h2><label class="rr" title="Cross-encoder reranking"><input type="checkbox" id="rr" checked><span>Rerank</span></label><select id="flt" aria-label="Filter by document"><option value="">All documents</option></select>
+    <h2 id="title">New conversation</h2><div class="ctl"><label class="rr" title="Cross-encoder reranking"><input type="checkbox" id="rr" checked><span>Rerank</span></label><label class="sel"><span>Search in</span><select id="flt" aria-label="Search in document"><option value="">All documents</option></select></label></div>
     <button class="tg" id="theme" role="switch" aria-label="Toggle light mode"></button>
   </header>
   <div id="scroll"><div class="col" id="thread" aria-live="polite"></div></div>
@@ -290,18 +300,41 @@ const closeModal=()=>$('#modal').classList.remove('on');
 $('#mx').onclick=closeModal;$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
+/* clickable [n] citations -> open the matching source card */
+function linkCites(root,count){
+  if(!count)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('pre,code,a')?NodeFilter.FILTER_REJECT:/\[\d{1,2}\]/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}),nodes=[];
+  while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{
+    const f=document.createDocumentFragment();let last=0;
+    n.nodeValue.replace(/\[(\d{1,2})\]/g,(m,d,i)=>{
+      f.append(n.nodeValue.slice(last,i));last=i+m.length;
+      if(+d>=1&&+d<=count){const b=el('button','cite',d);b.dataset.n=d;b.title='Show source '+d;f.append(b)}else f.append(m);
+      return m;
+    });
+    f.append(n.nodeValue.slice(last));n.replaceWith(f);
+  });
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.cite');if(!b)return;
+  const c=b.closest('.ai').querySelector('.sc[data-n="'+b.dataset.n+'"]');if(!c)return;
+  c.classList.add('open');c.querySelector('.sh').setAttribute('aria-expanded','true');
+  c.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+  c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');
+});
+
 function aiRow(m,c,idx){
   const[r,b]=shell();
   if(m.error){b.appendChild(el('div','err',m.text));b.appendChild(actions(m,c,idx,true));return r}
   const body=el('div','md');
   if(!m.found){body.style.color='var(--mute)';body.textContent=m.text+' Try rephrasing with terms from your documents.';b.appendChild(body);return r}
-  body.innerHTML=DOMPurify.sanitize(marked.parse(m.text));b.appendChild(body);b.appendChild(actions(m,c,idx));
+  body.innerHTML=DOMPurify.sanitize(marked.parse(m.text));linkCites(body,(m.sources||[]).length);b.appendChild(body);b.appendChild(actions(m,c,idx));
   const q=(c.messages[idx-1]||{}).text||'',src=m.sources||[];
   if(src.length){
-    const s=el('section','src');s.appendChild(el('h4','',`Sources \u00b7 ${src.length} passages retrieved from your documents`));
+    const s=el('section','src');s.appendChild(el('h4','',`Sources \u00b7 ${src.length} passages from ${new Set(src.map(x=>(x.metadata||{}).source)).size} document(s) \u00b7 hybrid search + rerank`));
     src.forEach((x,i)=>{
       const md=x.metadata||{},name=String(md.source||'Document').split(/[\\/]/).pop(),pg=md.page!=null?'p.'+md.page:'';
-      const card=el('div','sc'),h=el('button','sh');h.setAttribute('aria-expanded','false');
+      const card=el('div','sc'),h=el('button','sh');card.dataset.n=i+1;h.setAttribute('aria-expanded','false');
       h.append(el('span','n',i+1),el('span','nm',name),...(pg?[el('span','pg',pg)]:[]));
       const sb=el('div','sb'),p=el('p');p.innerHTML=hl(x.content,q);
       const full=el('button','btn','Open preview');full.onclick=()=>openModal(name,pg,x.content,q);sb.append(p,full);
